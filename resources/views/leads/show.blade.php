@@ -14,6 +14,10 @@
             <a href="{{ route('leads.edit', $lead) }}" class="inline-flex items-center px-4 py-2.5 bg-indigo-600 text-white text-sm rounded-xl hover:bg-indigo-700 transition">
                 <i class="fas fa-edit mr-2"></i> Edit Lead
             </a>
+            <button onclick="scoreLead({{ $lead->id }})" 
+            class="inline-flex items-center px-4 py-2 bg-purple-600 text-white rounded-xl hover:bg-purple-700 transition">
+            <i class="fas fa-calculator mr-2"></i> Calculate Score
+            </button>
             <form action="{{ route('leads.destroy', $lead) }}" method="POST" onsubmit="return confirm('Delete this lead permanently?')" class="inline">
                 @csrf
                 @method('DELETE')
@@ -160,14 +164,29 @@
     </div>
 </div>
 
-@push('scripts')
 <script>
     // Auto-scroll to bottom of conversation
     const container = document.getElementById('conversationContainer');
     if (container) {
         container.scrollTop = container.scrollHeight;
     }
+
+function scoreLead(leadId) {
+    fetch(`/leads/${leadId}/score`, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': '{{ csrf_token() }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(`Lead scored! New score: ${data.new_score} (${data.breakdown.label})`);
+            location.reload();
+        }
+    });
+}
 </script>
-@endpush
 
 @endsection

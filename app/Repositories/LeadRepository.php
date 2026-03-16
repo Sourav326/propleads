@@ -11,30 +11,35 @@ use Illuminate\Support\Collection;
 class LeadRepository implements LeadRepositoryInterface
 {
     public function getAllForCompany(int $companyId, array $filters = []): LengthAwarePaginator
-    {
-        $query = Lead::with(['assignedTo'])
-            ->forCompany($companyId);
+{
+    $query = Lead::with(['assignedTo'])
+        ->forCompany($companyId);
 
-        if (!empty($filters['search'])) {
-            $search = $filters['search'];
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%")
-                  ->orWhere('phone', 'like', "%{$search}%")
-                  ->orWhere('preferred_location', 'like', "%{$search}%");
-            });
-        }
-
-        if (!empty($filters['status'])) {
-            $query->where('status', $filters['status']);
-        }
-
-        if (!empty($filters['assigned_to'])) {
-            $query->where('assigned_to', $filters['assigned_to']);
-        }
-
-        return $query->orderBy('created_at', 'desc')->paginate(15);
+    if (!empty($filters['search'])) {
+        $search = $filters['search'];
+        $query->where(function ($q) use ($search) {
+            $q->where('name', 'like', "%{$search}%")
+              ->orWhere('email', 'like', "%{$search}%")
+              ->orWhere('phone', 'like', "%{$search}%")
+              ->orWhere('preferred_location', 'like', "%{$search}%");
+        });
     }
+
+    if (!empty($filters['status'])) {
+        $query->where('status', $filters['status']);
+    }
+
+    if (!empty($filters['assigned_to'])) {
+        $query->where('assigned_to', $filters['assigned_to']);
+    }
+
+    // Handle limit for dashboard
+    if (!empty($filters['limit'])) {
+        return $query->orderBy('created_at', 'desc')->paginate($filters['limit']);
+    }
+
+    return $query->orderBy('created_at', 'desc')->paginate(15);
+}
 
     public function findByIdForCompany(int $id, int $companyId): ?Lead
     {
@@ -78,6 +83,11 @@ class LeadRepository implements LeadRepositoryInterface
             'lost'        => (clone $leads)->where('status', 'lost')->count(),
             'total_budget' => (clone $leads)->sum('budget'),
             'won_budget'  => (clone $leads)->where('status', 'won')->sum('budget'),
+
+            // lead score statistics
+            'hot_leads'   => (clone $leads)->where('lead_score', '>=', 80)->count(),
+            'warm_leads'  => (clone $leads)->whereBetween('lead_score', [60, 79])->count(),
+            'cold_leads'  => (clone $leads)->whereBetween('lead_score', [40, 59])->count(),
         ];
     }
 
@@ -86,6 +96,16 @@ class LeadRepository implements LeadRepositoryInterface
         return User::where('company_id', $companyId)
             ->whereHas('roles', fn($q) => $q->whereIn('name', ['owner', 'agent']))
             ->orderBy('name')
+            ->get();
+    }
+
+    // method to get leads for dashboard
+    public function getLeadsForDashboard(int $companyId): Collection
+    {
+        return Lead::forCompany($companyId)
+            ->select(['id', 'name', 'lead_score', 'qualification_status', 'status', 'created_at'])
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
             ->get();
     }
 }

@@ -48,6 +48,12 @@ class LeadService
         return $this->leadRepository->getStatsForCompany($user->company_id);
     }
 
+    // method to get dashboard leads
+    public function getDashboardLeads(User $user): Collection
+    {
+        return $this->leadRepository->getLeadsForDashboard($user->company_id);
+    }
+
     public function getAgents(User $user): Collection
     {
         return $this->leadRepository->getAgentsForCompany($user->company_id);

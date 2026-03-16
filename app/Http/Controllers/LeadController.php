@@ -9,6 +9,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
+use App\Services\LeadScoringService;
 
 class LeadController extends Controller
 {
@@ -122,5 +123,30 @@ class LeadController extends Controller
         $messages = Message::where('lead_id', $id)->latest()->get();
 
         return view('leads.conversation', compact('lead','messages'));
+    }
+
+    public function score(Lead $lead, LeadScoringService $scoringService)
+    {
+        $oldScore = $lead->lead_score;
+        $newScore = $scoringService->calculateLeadScore($lead);
+        
+        return response()->json([
+            'success' => true,
+            'old_score' => $oldScore,
+            'new_score' => $newScore,
+            'breakdown' => $scoringService->getScoreBreakdown($lead),
+        ]);
+    }
+
+    public function scoreAll(LeadScoringService $scoringService)
+    {
+        $user = Auth::user();
+        $results = $scoringService->calculateAllScoresForCompany($user->company_id);
+        
+        return response()->json([
+            'success' => true,
+            'processed' => count($results),
+            'results' => $results,
+        ]);
     }
 }

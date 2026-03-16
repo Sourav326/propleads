@@ -13,7 +13,7 @@
     </style>
 </head>
 <body class="bg-gray-50 font-sans">
-    <div class="flex h-screen overflow-hidden" x-data="{ sidebarOpen: false }">
+    <div class="flex h-screen overflow-hidden" x-data="{ sidebarOpen: false, campaignsOpen: false }">
 
         <!-- Sidebar Overlay (mobile) -->
         <div x-show="sidebarOpen" x-cloak
@@ -60,6 +60,7 @@
             <nav class="px-4 py-6 space-y-1 overflow-y-auto">
                 <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold px-2 mb-3">Main Menu</p>
 
+                <!-- Dashboard -->
                 <a href="{{ route('dashboard') }}"
                    class="flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-all duration-200
                           {{ request()->routeIs('dashboard') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
@@ -67,16 +68,109 @@
                     <span>Dashboard</span>
                 </a>
 
+                <!-- Leads -->
                 <a href="{{ route('leads.index') }}"
                    class="flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-all duration-200
-                          {{ request()->routeIs('leads.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                          {{ request()->routeIs('leads.*') && !request()->routeIs('leads.analytics') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
                     <i class="fas fa-user-tie w-5 text-center"></i>
                     <span>Leads</span>
                 </a>
 
+                <!-- Properties -->
+                <a href="{{ route('properties.index') }}"
+                   class="flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-all duration-200
+                          {{ request()->routeIs('properties.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <i class="fas fa-home w-5 text-center"></i>
+                    <span>Properties</span>
+                </a>
+
+                <!-- Visits -->
+                <a href="{{ route('visits.index') }}"
+                   class="flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-all duration-200
+                          {{ request()->routeIs('visits.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                    <i class="fas fa-calendar-check w-5 text-center"></i>
+                    <span>Visits</span>
+                </a>
+
+                <!-- Campaign Management (with dropdown) -->
+                <div x-data="{ open: {{ request()->routeIs('campaigns.*') || request()->routeIs('templates.*') || request()->routeIs('segments.*') ? 'true' : 'false' }} }">
+                    <button @click="open = !open" 
+                            class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all duration-200
+                                   {{ request()->routeIs('campaigns.*') || request()->routeIs('templates.*') || request()->routeIs('segments.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+                        <div class="flex items-center space-x-3">
+                            <i class="fas fa-bullhorn w-5 text-center"></i>
+                            <span>Marketing</span>
+                        </div>
+                        <i class="fas fa-chevron-down text-sm transition-transform" :class="{ 'rotate-180': open }"></i>
+                    </button>
+                    
+                    <div x-show="open" x-collapse class="mt-1 space-y-1 pl-11">
+                        <a href="{{ route('campaigns.index') }}"
+                           class="block px-3 py-2 text-sm rounded-lg transition-all duration-200
+                                  {{ request()->routeIs('campaigns.*') ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                            <i class="fas fa-bullhorn mr-2 text-xs"></i> Campaigns
+                        </a>
+                        <a href="{{ route('templates.index') }}"
+                           class="block px-3 py-2 text-sm rounded-lg transition-all duration-200
+                                  {{ request()->routeIs('templates.*') ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                            <i class="fas fa-file-alt mr-2 text-xs"></i> Templates
+                        </a>
+                        <a href="{{ route('segments.index') }}"
+                           class="block px-3 py-2 text-sm rounded-lg transition-all duration-200
+                                  {{ request()->routeIs('segments.*') ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+                            <i class="fas fa-tags mr-2 text-xs"></i> Segments
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Analytics Section with Dropdown -->
+<div x-data="{ analyticsOpen: {{ request()->routeIs('analytics.*') ? 'true' : 'false' }} }">
+    <!-- Main Analytics Link (acts as dropdown toggle) -->
+    <button @click="analyticsOpen = !analyticsOpen" 
+            class="w-full flex items-center justify-between px-3 py-2.5 rounded-lg transition-all duration-200
+                   {{ request()->routeIs('analytics.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
+        <div class="flex items-center space-x-3">
+            <i class="fas fa-chart-line w-5 text-center"></i>
+            <span>Analytics</span>
+        </div>
+        <i class="fas fa-chevron-down text-sm transition-transform" :class="{ 'rotate-180': analyticsOpen }"></i>
+    </button>
+    
+    <!-- Analytics Submenu -->
+    <div x-show="analyticsOpen" x-collapse class="mt-1 space-y-1 pl-11">
+        <!-- Overview Dashboard -->
+        <a href="{{ route('analytics.index') }}"
+           class="block px-3 py-2 text-sm rounded-lg transition-all duration-200
+                  {{ request()->routeIs('analytics.index') ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+            <i class="fas fa-chart-pie mr-2 text-xs"></i> Overview
+        </a>
+        
+        <!-- Lead Analytics -->
+        <a href="{{ route('analytics.leads') }}"
+           class="block px-3 py-2 text-sm rounded-lg transition-all duration-200
+                  {{ request()->routeIs('analytics.leads') ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+            <i class="fas fa-users mr-2 text-xs"></i> Leads
+        </a>
+        
+        <!-- Agent Performance -->
+        <a href="{{ route('analytics.agents') }}"
+           class="block px-3 py-2 text-sm rounded-lg transition-all duration-200
+                  {{ request()->routeIs('analytics.agents') ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+            <i class="fas fa-user-tie mr-2 text-xs"></i> Agents
+        </a>
+        
+        <!-- Coaching -->
+        <a href="{{ route('analytics.coaching') }}"
+           class="block px-3 py-2 text-sm rounded-lg transition-all duration-200
+                  {{ request()->routeIs('analytics.coaching*') ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white' }}">
+            <i class="fas fa-chalkboard-teacher mr-2 text-xs"></i> Coaching
+        </a>
+    </div>
+</div>
                 <div class="pt-4">
                     <p class="text-xs text-slate-500 uppercase tracking-wider font-semibold px-2 mb-3">Account</p>
 
+                    <!-- Profile -->
                     <a href="{{ route('profile.edit') }}"
                        class="flex items-center space-x-3 px-3 py-2.5 rounded-lg transition-all duration-200
                               {{ request()->routeIs('profile.*') ? 'bg-indigo-600 text-white' : 'text-slate-300 hover:bg-slate-800 hover:text-white' }}">
@@ -84,6 +178,7 @@
                         <span>Profile</span>
                     </a>
 
+                    <!-- Logout -->
                     <form method="POST" action="{{ route('logout') }}" class="mt-1">
                         @csrf
                         <button type="submit"
@@ -145,5 +240,17 @@
 
         </div>
     </div>
+
+    <!-- Add this for collapsible animations -->
+    <script>
+        document.addEventListener('alpine:init', () => {
+            Alpine.data('collapse', () => ({
+                open: false,
+                init() {
+                    this.open = this.$el.dataset.open === 'true';
+                }
+            }));
+        });
+    </script>
 </body>
 </html>

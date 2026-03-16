@@ -77,6 +77,7 @@
                     <tr>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Lead</th>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Status</th>
+                        <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Score</th>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider">Budget</th>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden lg:table-cell">Location</th>
                         <th class="px-6 py-4 text-left text-xs font-semibold text-gray-500 uppercase tracking-wider hidden md:table-cell">Assigned To</th>
@@ -101,6 +102,20 @@
                             <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium {{ $lead->status_badge_color }}">
                                 {{ ucfirst($lead->status) }}
                             </span>
+                        </td> 
+                        <td class="px-6 py-4">
+                            @if($lead->lead_score)
+                                <div class="flex items-center">
+                                    <div class="w-16 bg-gray-200 rounded-full h-2 mr-2">
+                                        <div class="rounded-full h-2 {{ $lead->score_badge }}" style="width: {{ $lead->lead_score }}%"></div>
+                                    </div>
+                                    <span class="text-xs font-medium {{ $lead->score_badge }} px-2 py-1 rounded-full">
+                                        {{ $lead->score_label }}
+                                    </span>
+                                </div>
+                            @else
+                                <span class="text-xs text-gray-400">Not scored</span>
+                            @endif
                         </td>
                         <td class="px-6 py-4">
                             <span class="text-sm text-gray-700 font-medium">

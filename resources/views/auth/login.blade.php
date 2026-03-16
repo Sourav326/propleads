@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Login - SaaS Starter</title>
+    <title>Login - Propleads</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
@@ -14,14 +14,14 @@
             <div class="inline-flex items-center justify-center w-16 h-16 bg-indigo-600 rounded-2xl shadow-lg mb-4">
                 <i class="fas fa-rocket text-white text-2xl"></i>
             </div>
-            <h1 class="text-3xl font-bold text-white">SaaS Starter</h1>
+            <h1 class="text-3xl font-bold text-white">PropLeads</h1>
             <p class="text-slate-400 mt-1">Sign in to your account</p>
         </div>
 
         <!-- Card -->
         <div class="bg-white rounded-2xl shadow-2xl p-8">
             <form method="POST" action="/login">
-                @csrf
+                @csrf  
 
                 <!-- Email -->
                 <div class="mb-5">
